@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshGuard AI</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e4fbee;--card:#fffdf4;--ink:#2b3b33;--muted:#667a6f;--mint:#a6f0c9;--sage:#3fbf82;--peach:#ffbf94;--line:#cff3de;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15201a;--card:#1f2d25;--ink:#eaf3ed;--muted:#9fb5a8;--mint:#2f5242;--sage:#8cc2a0;--peach:#7a4a35;--line:#2c3f34;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15201a;--card:#1f2d25;--ink:#eaf3ed;--muted:#9fb5a8;--mint:#2f5242;--sage:#8cc2a0;--peach:#7a4a35;--line:#2c3f34;color-scheme:dark}
+html,body{background:var(--bg);color:var(--ink);font-family:Nunito,ui-rounded,system-ui,sans-serif;margin:0}
+.card{background:var(--card);border-radius:24px;box-shadow:0 6px 18px rgba(80,120,95,.12);padding:16px;border:1px solid var(--line)}
+.btn{border-radius:999px;padding:10px 18px;font-weight:800;background:var(--sage);color:#fff;transition:transform .15s;border:0;cursor:pointer}
+.btn:hover{transform:translateY(-2px) scale(1.03)}.btn:active{transform:scale(.97)}
+.btn.soft{background:var(--mint);color:var(--ink)}.btn.peach{background:var(--peach);color:var(--ink)}
+.chip{border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;background:var(--card);border:1px solid var(--line);cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--sage);color:#fff;border-color:var(--sage)}
+.tag{font-size:10px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:2px 8px;background:var(--peach);color:var(--ink)}
+.muted{color:var(--muted)}.blob{background:var(--mint);border-radius:22px;display:grid;place-items:center}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes scan{0%{top:6%}100%{top:90%}}@keyframes pop{from{opacity:0;transform:scale(.9) translateY(8px)}to{opacity:1;transform:none}}
+.float{animation:float 3s ease-in-out infinite}.pop{animation:pop .35s ease both}
+.scanline{position:absolute;left:6%;right:6%;height:3px;background:var(--sage);border-radius:3px;box-shadow:0 0 12px var(--sage);animation:scan 1.4s ease-in-out infinite alternate}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:20}
+.nb{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:800;gap:2px;padding:6px 10px;border-radius:16px;color:var(--muted);border:0;background:none;cursor:pointer}
+.nb.on{background:var(--mint);color:var(--ink)}.nb span:first-child{font-size:20px}
+@media(min-width:768px){.nav{top:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;gap:8px;padding-top:24px;border-top:0;border-right:1px solid var(--line)}main{margin-left:96px}}
+@keyframes rise{from{opacity:0;transform:translate(var(--dx,0px),14px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes glow{0%,100%{box-shadow:0 6px 18px rgba(80,120,95,.12),0 0 0 0 rgba(127,174,142,0)}50%{box-shadow:0 6px 18px rgba(80,120,95,.12),0 0 22px 3px rgba(127,174,142,.35)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes drift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(14px,-26px) rotate(14deg)}}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-140%)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes tout{to{opacity:0;transform:translate(-50%,-140%)}}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+.page>*{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+.page>*:nth-child(2){animation-delay:.06s}.page>*:nth-child(3){animation-delay:.12s}.page>*:nth-child(4){animation-delay:.18s}.page>*:nth-child(5){animation-delay:.24s}.page>*:nth-child(n+6){animation-delay:.3s}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.4s ease-in-out infinite}
+.glow{animation:glow 3.2s ease-in-out infinite}.pulse{animation:pulse 1.6s ease-in-out infinite}.shake{display:inline-block;animation:shake .7s .5s 2}
+.sk{border-radius:24px;background:linear-gradient(90deg,var(--mint) 25%,var(--card) 50%,var(--mint) 75%);background-size:200% 100%;animation:shimmer 1.4s linear infinite;opacity:.7}
+.bgfloat span{position:fixed;opacity:.13;font-size:34px;pointer-events:none;animation:drift 14s ease-in-out infinite;z-index:0}
+main{position:relative;z-index:1}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));z-index:50;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 20px;font-weight:800;font-size:14px;box-shadow:0 10px 28px rgba(80,120,95,.25);max-width:90vw;animation:tin .5s cubic-bezier(.22,1,.36,1) both,tout .4s 3s ease-in forwards}
+.card:active,.chip:active,.nb:active{transform:scale(.97)}.card,.chip,.nb{transition:transform .2s,box-shadow .2s}
+@media(hover:hover){.lift:hover{transform:translateY(-4px)}.chip:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+body{background:radial-gradient(600px 420px at 8% 0%,color-mix(in srgb,var(--mint) 85%,transparent),transparent),radial-gradient(520px 420px at 100% 35%,color-mix(in srgb,var(--peach) 55%,transparent),transparent),var(--bg);background-attachment:fixed}
+.card{background:color-mix(in srgb,var(--card) 66%,transparent);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 8px 24px rgba(80,120,95,.12),inset 0 1px 0 rgba(255,255,255,.45)}
+.nav{background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.btn,.chip,.nb,.card{position:relative;overflow:hidden}
+.card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.25),transparent 70%)}
+@media(hover:hover){.card:hover::after{opacity:1}}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-16px) scale(1.06,.94)}60%{transform:translateY(0) scale(.95,1.05)}}
+.hop{animation:hop .7s ease}
+@keyframes heartup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-26px)}}
+.heart{animation:heartup 1s ease-out forwards}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipe{animation:wipe 1.4s cubic-bezier(.22,1,.36,1) both}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fbf82;margin-right:6px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes sweep{to{transform:translateX(100%)}}
+.fbar{height:6px;border-radius:6px;background:var(--line);margin-top:6px;overflow:hidden}
+.fbar i{display:block;height:100%;border-radius:6px;position:relative;overflow:hidden;transform-origin:left;animation:grow .9s cubic-bezier(.22,1,.36,1) both}
+.fbar i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:sweep 2.2s ease-in-out infinite}
+@keyframes bar{to{transform:scaleX(0)}}
+.toast{cursor:pointer;overflow:hidden;background:color-mix(in srgb,var(--card) 75%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.toast::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--sage);transform-origin:left;animation:bar 3.4s linear forwards}
+.toast.warn{box-shadow:0 10px 28px rgba(229,164,111,.4),0 0 0 2px rgba(229,164,111,.35)}.toast.warn::after{background:#e5a46f}
+:focus-visible{outline:3px solid var(--sage);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;width:60px;height:60px;border-radius:50%;border:0;background:var(--sage);color:#fff;font-size:28px;box-shadow:0 10px 24px rgba(63,191,130,.45);cursor:pointer;animation:float 3s ease-in-out infinite;transition:scale .2s}
+.fab:hover{scale:1.08}.fab:active{scale:.94}
+.chat{position:fixed;left:12px;right:12px;bottom:calc(154px + env(safe-area-inset-bottom,0px));z-index:45;height:min(62vh,520px);display:flex;flex-direction:column;padding:0;animation:pop .3s ease both}
+@media(min-width:768px){.fab{bottom:24px;right:24px}.chat{left:auto;right:24px;bottom:96px;width:380px;height:min(70vh,540px)}}
+.msg{max-width:85%;padding:8px 12px;border-radius:18px;font-size:14px;line-height:1.4;white-space:pre-wrap;animation:pop .25s ease both}
+.msg.bot{background:var(--mint);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.me{background:var(--sage);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--muted);animation:pulse 1s ease-in-out infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+</style></head>
+<body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useEffect,useMemo}=React;
+const H=3600000;
+/* ---- data layer: swap these mocks for ESP32 / AI API calls later ---- */
+const mk=(id,name,emoji,cat,h,shelf)=>({id,name,emoji,cat,shelf,enteredAt:Date.now()-h*H,removedAt:null,
+  history:[{t:Date.now()-h*H,type:'in',note:'Detected entering fridge (simulated)'}]});
+const SEED=[mk(1,'Milk','🥛','Dairy',52,168),mk(2,'Strawberries','🍓','Fruit',70,96),mk(3,'Eggs','🥚','Dairy',120,600),
+ mk(4,'Lettuce','🥬','Veg',96,120),mk(5,'Cheese','🧀','Dairy',200,480),mk(6,'Chicken','🍗','Meat',30,48),
+ mk(7,'Carrots','🥕','Veg',140,400),mk(8,'Leftover soup','🍲','Meals',20,72)];
+const CATALOG=[['Tomato','🍅','Veg',150],['Yogurt','🍶','Dairy',240],['Apple','🍎','Fruit',500],['Fish','🐟','Meat',36],['Broccoli','🥦','Veg',120],['Bread','🍞','Meals',120]];
+const gen=(b,a,s)=>Array.from({length:24},(_,i)=>+(b+Math.sin(i/3+s)*a+Math.sin(i*1.7+s)*a/3).toFixed(1));
+const SENS={temp:gen(4.2,.5,0),hum:gen(62,5,1.3),gas:gen(58,12,2.1)};
+const cats=['All','Dairy','Fruit','Veg','Meat','Meals','Removed'];
+const dur=ms=>{const h=Math.max(0,Math.floor(ms/H));return h>=24?`${Math.floor(h/24)}${tr('u_d')} ${h%24}${tr('u_h')}`:`${h}${tr('u_h')}`};
+const fdt=t=>new Date(t).toLocaleString(L==='ms'?'ms-MY':[],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const risk=(p,now)=>{const r=((p.removedAt||now)-p.enteredAt)/H/p.shelf;return Math.min(99,Math.round(r*80+(SENS.gas.at(-1)-55)*.3))};
+const lvl=r=>r<40?[tr('fresh'),'#3fbf82','🙂']:r<65?[tr('watch'),'#e5a46f','🤔']:[tr('soon'),'#d9735b','😟'];
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('fg_'+k));return v??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem('fg_'+k,JSON.stringify(v))}catch(e){}};
+const SEEDLOG=SEED.map(p=>({name:p.name,type:'in',t:p.enteredAt})).sort((a,b)=>b.t-a.t);
+const DICT={
+en:{n_home:'Home',n_inv:'Fridge',n_scan:'Detect',n_sens:'Fresh',n_set:'Settings',sim:'SIMULATED',fresh:'Fresh',watch:'Watch',soon:'Use soon',risk:'risk',loading:'Loading',pet:'Pet Frosty',u_d:'d',u_h:'h',
+c_All:'All',c_Dairy:'Dairy',c_Fruit:'Fruit',c_Veg:'Veg',c_Meat:'Meat',c_Meals:'Meals',c_Removed:'Removed',
+p_Milk:'Milk',p_Strawberries:'Strawberries',p_Eggs:'Eggs',p_Lettuce:'Lettuce',p_Cheese:'Cheese',p_Chicken:'Chicken',p_Carrots:'Carrots','p_Leftover soup':'Leftover soup',p_Tomato:'Tomato',p_Yogurt:'Yogurt',p_Apple:'Apple',p_Fish:'Fish',p_Broccoli:'Broccoli',p_Bread:'Bread',
+h_hi:'Hi there! I’m Frosty 👋',h_sub:'Your fridge buddy. I keep an eye on freshness so nothing gets forgotten.',l_temp:'Fridge temp',l_prod:'Products stored',l_att:'Need attention',l_hum:'Humidity',
+h_tip:'💡 Frosty’s tip',tip:'{n} has an estimated {r}% deterioration risk. Plan to use it soon!',tip_ok:'Everything looks fresh. Nice work!',h_needs:'Needs attention',h_none:'Nothing to worry about 🌿',h_recent:'Recent activity',act_in:'added',act_out:'removed',h_try:'Try a simulated detection',
+i_title:'What’s in the fridge 🧊',i_search:'Search products…',i_sort:'Sort',i_new:'Newest',i_risk:'Highest risk',i_az:'A–Z',i_empty:'Nothing here yet 🍃',
+it_removed:'Removed',it_in:'In fridge',it_det:'Detected',it_fresh:'Estimated freshness remaining',
+d_back:'← Back',d_stored:'Stored for',d_ai:'AI risk assessment',d_risk:'estimated {r}% deterioration risk. Based on storage time vs. typical shelf life ({s}h) plus the gas index. Mock model, not a food-safety guarantee.',d_sim:'Sensor readings are simulated',d_hist:'Storage history',d_rm:'Mark as removed',
+h_man:'Added manually',h_out:'Removed from fridge',h_sim:'Detected entering fridge (simulated)',h_conf:'Detected entering fridge ({c}% confidence, simulated)',
+s_title:'AI detection 📷',s_nocam:'No live camera connected',s_in:'Simulate item in',s_out:'Simulate item out',s_gone:'was logged as removed. Storage record closed.',s_id:'Identified:',s_conf:'Confidence {c}% · category {k}',s_add:'Add to fridge',
+m_title:'✍️ Add manually',m_name:'Product name',m_cat:'Category',m_add:'Add',
+s_esp_t:'🔌 ESP32-CAM integration (ready, not connected)',s_esp:'Planned flow: ESP32-CAM posts a JPEG to a detection endpoint → model returns label + confidence → the app calls add() or remove(). Today, only the simulator above feeds the app.',
+f_title:'Freshness monitor 🌿',f_sub:'Last 24 hours · generated mock data until real sensors are linked.',f_temp:'Temperature',f_hum:'Humidity',f_gas:'Gas index',mn:'min',av:'avg',mx:'max',f_risk:'AI deterioration risk',
+st_title:'Settings',st_conn:'Refrigerator connection',ns:'Not connected',st_enter:'Enter your ESP32 address first.',st_try:'Trying…',st_ok:'Got a response from the address (device not verified).',st_fail:'Could not reach the device. Still using simulated data.',st_test:'Test connection',st_sens:'Sensor status',st_gas:'Gas',st_nc:'Not connected · simulated',st_notif:'Notifications',st_n1:'Items nearing deterioration',st_n2:'Temperature out of range (needs real sensors)',st_n3:'Gas level spikes (needs real sensors)',st_saved:'Preferences are saved in this browser.',st_reset:'Reset demo data',
+foot:'FreshGuard AI · prototype with simulated sensor and AI data',t_attn1:'{c} item needs attention',t_attnN:'{c} items need attention',t_reset:'Demo data reset',t_added:'{n} added to your fridge',t_removed:'{n} marked as removed',
+ch_hi:'Hi, I’m Freshy! 🧊 Ask me what to eat first, how long something has been stored, or how the fridge is doing.',ch_sub:'Your fridge buddy · uses simulated data',ch_close:'Close chat',ch_typing:'Freshy is typing',q1:'What should I use first?',q2:'How is my fridge doing?',q3:'How long has my milk been stored?',ch_ph:'Ask Freshy…',ch_msg:'Message',ch_send:'Send',ch_open:'Open Freshy AI chat',ch_closeb:'Close Freshy AI',ch_dialog:'Chat with Freshy AI',
+ch_nokey:'My AI brain isn’t connected yet 🔌 Set BACKEND_URL in the page to your deployed backend (the README shows how).',ch_oops:'Oops, I couldn’t think of an answer 😵 Please try again in a moment.',ch_net:'I couldn’t reach my server 🌧️ Check your connection or the backend URL.'},
+ms:{n_home:'Utama',n_inv:'Peti sejuk',n_scan:'Kesan',n_sens:'Segar',n_set:'Tetapan',sim:'SIMULASI',fresh:'Segar',watch:'Perhatian',soon:'Guna segera',risk:'risiko',loading:'Memuatkan',pet:'Usap Frosty',u_d:'h',u_h:'j',
+c_All:'Semua',c_Dairy:'Tenusu',c_Fruit:'Buah',c_Veg:'Sayur',c_Meat:'Daging',c_Meals:'Hidangan',c_Removed:'Dikeluarkan',
+p_Milk:'Susu',p_Strawberries:'Strawberi',p_Eggs:'Telur',p_Lettuce:'Salad',p_Cheese:'Keju',p_Chicken:'Ayam',p_Carrots:'Lobak merah','p_Leftover soup':'Sup lebihan',p_Tomato:'Tomato',p_Yogurt:'Yogurt',p_Apple:'Epal',p_Fish:'Ikan',p_Broccoli:'Brokoli',p_Bread:'Roti',
+h_hi:'Hai! Saya Frosty 👋',h_sub:'Kawan peti sejuk anda. Saya jaga kesegaran supaya tiada yang terlupa.',l_temp:'Suhu peti',l_prod:'Produk disimpan',l_att:'Perlu perhatian',l_hum:'Kelembapan',
+h_tip:'💡 Tip daripada Frosty',tip:'{n} dianggarkan berisiko rosak {r}%. Rancang untuk guna tidak lama lagi!',tip_ok:'Semuanya nampak segar. Syabas!',h_needs:'Perlu perhatian',h_none:'Tiada yang perlu dibimbangkan 🌿',h_recent:'Aktiviti terkini',act_in:'ditambah',act_out:'dikeluarkan',h_try:'Cuba pengesanan simulasi',
+i_title:'Apa dalam peti sejuk 🧊',i_search:'Cari produk…',i_sort:'Isih',i_new:'Terbaru',i_risk:'Risiko tertinggi',i_az:'A–Z',i_empty:'Belum ada apa-apa di sini 🍃',
+it_removed:'Dikeluarkan',it_in:'Dalam peti sejuk',it_det:'Dikesan',it_fresh:'Anggaran kesegaran yang berbaki',
+d_back:'← Kembali',d_stored:'Disimpan selama',d_ai:'Penilaian risiko AI',d_risk:'anggaran risiko kerosakan {r}%. Berdasarkan tempoh penyimpanan berbanding jangka hayat biasa ({s}j) serta indeks gas. Model olok-olok, bukan jaminan keselamatan makanan.',d_sim:'Bacaan sensor adalah simulasi',d_hist:'Sejarah penyimpanan',d_rm:'Tandakan sebagai dikeluarkan',
+h_man:'Ditambah secara manual',h_out:'Dikeluarkan dari peti sejuk',h_sim:'Dikesan masuk ke peti sejuk (simulasi)',h_conf:'Dikesan masuk ke peti sejuk (keyakinan {c}%, simulasi)',
+s_title:'Pengesanan AI 📷',s_nocam:'Tiada kamera langsung disambungkan',s_in:'Simulasi item masuk',s_out:'Simulasi item keluar',s_gone:'telah direkodkan sebagai dikeluarkan. Rekod penyimpanan ditutup.',s_id:'Dikenal pasti:',s_conf:'Keyakinan {c}% · kategori {k}',s_add:'Tambah ke peti sejuk',
+m_title:'✍️ Tambah secara manual',m_name:'Nama produk',m_cat:'Kategori',m_add:'Tambah',
+s_esp_t:'🔌 Integrasi ESP32-CAM (sedia, belum disambungkan)',s_esp:'Aliran dirancang: ESP32-CAM menghantar JPEG ke titik akhir pengesanan → model memulangkan label + keyakinan → aplikasi memanggil add() atau remove(). Buat masa ini, hanya simulator di atas yang membekalkan data kepada aplikasi.',
+f_title:'Pemantau kesegaran 🌿',f_sub:'24 jam lepas · data olok-olok dijana sehingga sensor sebenar disambungkan.',f_temp:'Suhu',f_hum:'Kelembapan',f_gas:'Indeks gas',mn:'min',av:'purata',mx:'maks',f_risk:'Risiko kerosakan AI',
+st_title:'Tetapan',st_conn:'Sambungan peti sejuk',ns:'Tidak disambungkan',st_enter:'Masukkan alamat ESP32 anda dahulu.',st_try:'Mencuba…',st_ok:'Menerima respons daripada alamat itu (peranti belum disahkan).',st_fail:'Tidak dapat mencapai peranti. Masih menggunakan data simulasi.',st_test:'Uji sambungan',st_sens:'Status sensor',st_gas:'Gas',st_nc:'Tidak disambungkan · simulasi',st_notif:'Pemberitahuan',st_n1:'Item hampir rosak',st_n2:'Suhu di luar julat (perlukan sensor sebenar)',st_n3:'Lonjakan paras gas (perlukan sensor sebenar)',st_saved:'Pilihan disimpan dalam pelayar ini.',st_reset:'Tetapkan semula data demo',
+foot:'FreshGuard AI · prototaip dengan data sensor dan AI simulasi',t_attn1:'{c} item perlu perhatian',t_attnN:'{c} item perlu perhatian',t_reset:'Data demo ditetapkan semula',t_added:'{n} ditambah ke peti sejuk anda',t_removed:'{n} ditandakan sebagai dikeluarkan',
+ch_hi:'Hai, saya Freshy! 🧊 Tanya saya apa yang patut dimakan dahulu, berapa lama sesuatu telah disimpan, atau keadaan peti sejuk.',ch_sub:'Kawan peti sejuk anda · guna data simulasi',ch_close:'Tutup sembang',ch_typing:'Freshy sedang menaip',q1:'Apa patut saya guna dahulu?',q2:'Bagaimana keadaan peti sejuk saya?',q3:'Berapa lama susu saya disimpan?',ch_ph:'Tanya Freshy…',ch_msg:'Mesej',ch_send:'Hantar',ch_open:'Buka sembang Freshy AI',ch_closeb:'Tutup Freshy AI',ch_dialog:'Sembang dengan Freshy AI',
+ch_nokey:'Otak AI saya belum disambungkan 🔌 Tetapkan BACKEND_URL dalam halaman kepada backend anda (README menunjukkan caranya).',ch_oops:'Alamak, saya tak dapat fikir jawapan 😵 Sila cuba lagi sebentar nanti.',ch_net:'Saya tak dapat hubungi pelayan 🌧️ Semak sambungan anda atau URL backend.'}};
+let L=['en','ms'].includes(load('lang','en'))?load('lang','en'):'en';
+const tr=(k,fb)=>(DICT[L]&&DICT[L][k])??DICT.en[k]??fb??k;
+const pn=n=>tr('p_'+n,n);
+const hn=n=>{const m=String(n).match(/\((\d+)%/);return n==='Added manually'?tr('h_man'):n==='Removed from fridge'?tr('h_out'):n==='Detected entering fridge (simulated)'?tr('h_sim'):m?tr('h_conf').replace('{c}',m[1]):n};
+const Sim=()=><span className="tag">{tr('sim')}</span>;
+
+function Mascot({size=96,mood='🙂'}){const [hop,setHop]=useState(false);return(<span role="button" tabIndex={0} aria-label={tr('pet')} className={'inline-block cursor-pointer '+(hop?'hop':'')} onClick={()=>{setHop(true);setTimeout(()=>setHop(false),900)}} onKeyDown={e=>{if(e.key==='Enter'){setHop(true);setTimeout(()=>setHop(false),900)}}}>
+<svg width={size} height={size*1.15} viewBox="0 0 100 115" className="float" aria-label="FreshGuard mascot">
+<rect x="14" y="6" width="72" height="100" rx="24" fill="#bfe8d0" stroke="#7fae8e" strokeWidth="3"/>
+<line x1="14" y1="44" x2="86" y2="44" stroke="#7fae8e" strokeWidth="3"/>
+<rect x="72" y="16" width="5" height="18" rx="2.5" fill="#7fae8e"/><rect x="72" y="54" width="5" height="26" rx="2.5" fill="#7fae8e"/>
+<circle className="blink" cx="36" cy="68" r="5" fill="#2b3b33"/><circle className="blink" cx="58" cy="68" r="5" fill="#2b3b33"/>
+<circle cx="34.5" cy="66.5" r="1.6" fill="#fff"/><circle cx="56.5" cy="66.5" r="1.6" fill="#fff"/>
+<ellipse cx="27" cy="79" rx="6" ry="4" fill="#ffcfae"/><ellipse cx="67" cy="79" rx="6" ry="4" fill="#ffcfae"/>
+<path d="M40 79q7 8 14 0" stroke="#2b3b33" strokeWidth="3" fill="none" strokeLinecap="round"/>
+<text x="26" y="34" fontSize="20">🍓</text><text className="twinkle" x="78" y="12" fontSize="14">✨</text>{hop&&<text className="heart" x="40" y="12" fontSize="16">💚</text>}</svg></span>)}
+
+function Num({v}){const s=String(v),n=parseFloat(s),suf=s.replace(/^-?[\d.]+/,''),dec=(s.split('.')[1]||'').replace(/\D.*/,'').length;const [x,setX]=useState(0);
+useEffect(()=>{if(isNaN(n)||matchMedia('(prefers-reduced-motion:reduce)').matches){setX(n);return}let f,st;const step=t=>{st=st||t;const k=Math.min(1,(t-st)/900);setX(n*(1-Math.pow(1-k,3)));if(k<1)f=requestAnimationFrame(step)};f=requestAnimationFrame(step);return()=>cancelAnimationFrame(f)},[n]);
+return <span>{isNaN(n)?s:x.toFixed(dec)+suf}</span>}
+
+function Ring({r,s=46}){const [t,c]=lvl(r),sw=s>60?8:5,rad=(s-sw)/2,C=2*Math.PI*rad,[on,setOn]=useState(false);
+useEffect(()=>{const i=requestAnimationFrame(()=>setOn(true));return()=>cancelAnimationFrame(i)},[]);
+return <svg width={s} height={s} role="img" aria-label={`${t}, ${r}% ${tr('risk')}`} className={'shrink-0 '+(r>=65?'pulse':'')}><circle cx={s/2} cy={s/2} r={rad} fill="none" stroke="var(--line)" strokeWidth={sw}/>
+<circle cx={s/2} cy={s/2} r={rad} fill="none" stroke={c} strokeWidth={sw} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={on?C*(1-r/100):C} transform={`rotate(-90 ${s/2} ${s/2})`} style={{transition:'stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)'}}/>
+<text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fontSize={s/3.4} fontWeight="800" fill="var(--ink)">{r}</text></svg>}
+
+/* ---- Freshy AI chatbot: set this to your deployed backend URL (see README). Never put an API key here. ---- */
+const BACKEND_URL='';
+function Chat({ps,now}){
+const [open,setOpen]=useState(false),[msgs,setMsgs]=useState([{r:'bot',k:'ch_hi'}]),[txt,setTxt]=useState(''),[busy,setBusy]=useState(false),end=React.useRef(null);
+useEffect(()=>{end.current&&end.current.scrollIntoView({behavior:'smooth',block:'end'})},[msgs,busy,open]);
+const ctx=()=>({note:'Sensor values and risk percentages are simulated demo data.',fridge:{tempC:SENS.temp.at(-1),humidityPct:SENS.hum.at(-1),gasIndex:SENS.gas.at(-1)},items:ps.filter(p=>!p.removedAt).map(p=>({name:p.name,category:p.cat,storedHours:Math.floor((now-p.enteredAt)/H),typicalShelfLifeHours:p.shelf,riskPct:risk(p,now)})),recentlyRemoved:ps.filter(p=>p.removedAt).slice(0,5).map(p=>p.name)});
+const send=async m=>{m=(m||txt).trim();if(!m||busy)return;setTxt('');const h=msgs.slice(-6).map(x=>({role:x.r==='me'?'user':'model',text:x.k?tr(x.k):x.t}));setMsgs(x=>[...x,{r:'me',t:m}]);
+if(!BACKEND_URL){setMsgs(x=>[...x,{r:'bot',k:'ch_nokey'}]);return}
+setBusy(true);try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);const r=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m,history:h,context:ctx(),lang:L}),signal:ac.signal});clearTimeout(to);const d=await r.json();setMsgs(x=>[...x,r.ok&&d.reply?{r:'bot',t:d.reply}:{r:'bot',k:'ch_oops'}])}catch(e){setMsgs(x=>[...x,{r:'bot',k:'ch_net'}])}setBusy(false)};
+return <>{open&&<div className="card chat" role="dialog" aria-label={tr('ch_dialog')}><div className="flex items-center gap-2 p-3" style={{background:'var(--mint)'}}><span className="text-2xl">🧊</span><div className="flex-1"><div className="font-extrabold leading-tight">Freshy AI</div><div className="text-xs muted">{tr('ch_sub')}</div></div><button className="chip" onClick={()=>setOpen(false)} aria-label={tr('ch_close')}>✕</button></div>
+<div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">{msgs.map((m,i)=><div key={i} className={'msg '+m.r}>{m.k?tr(m.k):m.t}</div>)}{busy&&<div className="msg bot dots" aria-label={tr('ch_typing')}><i/><i/><i/></div>}<div ref={end}/></div>
+<div className="px-3 pb-1 flex gap-2 overflow-x-auto">{[tr('q1'),tr('q2'),tr('q3')].map(q=><button key={q} className="chip" onClick={()=>send(q)}>{q}</button>)}</div>
+<div className="p-3 flex gap-2"><input value={txt} onChange={e=>setTxt(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} maxLength={500} placeholder={tr('ch_ph')} aria-label={tr('ch_msg')} className="flex-1 rounded-full px-4 py-2 border" style={{background:'var(--bg)',borderColor:'var(--line)',color:'var(--ink)',fontSize:16,minWidth:0}}/><button className="btn" onClick={()=>send()} disabled={busy||!txt.trim()}>{tr('ch_send')}</button></div></div>}
+<button className="fab" onClick={()=>setOpen(!open)} aria-label={open?tr('ch_closeb'):tr('ch_open')}>{open?'✕':'💬'}</button></>}
+
+function Manual({add}){const [nm,setNm]=useState(''),[ct,setCt]=useState('Veg'),E={Dairy:'🥛',Fruit:'🍎',Veg:'🥬',Meat:'🍗',Meals:'🍱'},st={background:'var(--bg)',borderColor:'var(--line)',color:'var(--ink)'};
+return <div className="card"><div className="font-extrabold mb-2">{tr('m_title')}</div><div className="flex gap-2 flex-wrap"><input value={nm} onChange={e=>setNm(e.target.value)} placeholder={tr('m_name')} aria-label={tr('m_name')} className="flex-1 rounded-full px-4 py-2 border" style={{...st,minWidth:130}}/>
+<select value={ct} onChange={e=>setCt(e.target.value)} aria-label={tr('m_cat')} className="rounded-full px-3 py-2 border" style={st}>{Object.keys(E).map(k=><option key={k} value={k}>{tr('c_'+k)}</option>)}</select>
+<button className="btn" disabled={!nm.trim()} onClick={()=>{add({name:nm.trim(),emoji:E[ct],cat:ct,shelf:120});setNm('')}}>{tr('m_add')}</button></div></div>}
+
+const Skel=()=><div className="space-y-4" aria-busy="true" aria-label={tr('loading')}><div className="sk" style={{height:130}}/><div className="grid grid-cols-2 md:grid-cols-4 gap-3">{[0,1,2,3].map(i=><div key={i} className="sk" style={{height:96}}/>)}</div><div className="sk" style={{height:72}}/><div className="sk" style={{height:84}}/></div>;
+
+function Spark({d,c,lo,hi}){const p=d.map((v,i)=>`${i*300/23},${80-(v-lo)/(hi-lo)*76-2}`).join(' ');
+return <svg viewBox="0 0 300 80" className="w-full h-24 wipe" preserveAspectRatio="none"><polygon points={`0,80 ${p} 300,80`} fill={c} opacity=".18"/>
+<polyline points={p} fill="none" stroke={c} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/></svg>}
+
+function Badge({r}){const [t,c,e]=lvl(r);return <span className="hidden sm:inline-block text-xs font-extrabold rounded-full px-2 py-1" style={{background:c+'33',color:c}}>{e} {t} · {r}%</span>}
+
+function Item({p,now,open}){const r=risk(p,now);return(
+<button onClick={()=>open(p.id)} className="card pop text-left w-full flex gap-3 items-center hover:-translate-y-1 transition">
+<div className="blob w-16 h-16 text-4xl shrink-0">{p.emoji}</div>
+<div className="min-w-0 flex-1"><div className="font-extrabold truncate">{pn(p.name)}</div>
+<div className="text-xs muted">{tr('c_'+p.cat,p.cat)} · {p.removedAt?tr('it_removed'):`${tr('it_in')} ${dur(now-p.enteredAt)}`}</div>
+<div className="text-xs muted">{tr('it_det')} {fdt(p.enteredAt)}</div>{!p.removedAt&&<div className="fbar" title={tr('it_fresh')}><i style={{width:(100-r)+'%',background:lvl(r)[1]}}/></div>}</div>
+{!p.removedAt&&<><Ring r={r}/><Badge r={r}/></>}</button>)}
+
+function Home({ps,now,log,open,go}){
+const inn=ps.filter(p=>!p.removedAt),att=inn.filter(p=>risk(p,now)>=40).sort((a,b)=>risk(b,now)-risk(a,now));
+const top=att[0];
+return <div className="space-y-4">
+<div className="card flex items-center gap-4" style={{background:'var(--mint)'}}>
+<Mascot/><div><h1 className="text-2xl font-extrabold">{tr('h_hi')}</h1>
+<p className="muted text-sm">{tr('h_sub')}</p></div></div>
+<div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+{[['🌡️',SENS.temp.at(-1)+'°C',tr('l_temp'),1],['🧺',inn.length,tr('l_prod')],['⚠️',att.length,tr('l_att')],['💧',SENS.hum.at(-1)+'%',tr('l_hum'),1]].map(([e,v,l,s])=>
+<div key={l} className={'card lift '+(s?'glow':'')}><div className="text-2xl">{e}</div><div className="text-2xl font-extrabold"><Num v={v}/></div><div className="text-xs muted">{l} {s&&<Sim/>}</div></div>)}</div>
+<div className="card" style={{background:'var(--peach)'}}><div className="font-extrabold">{tr('h_tip')} <Sim/></div>
+<p className="text-sm mt-1">{top?tr('tip').replace('{n}',pn(top.name)).replace('{r}',risk(top,now)):tr('tip_ok')}</p></div>
+<div className="grid md:grid-cols-2 gap-4"><div className="space-y-2"><h2 className="font-extrabold">{tr('h_needs')}</h2>
+{att.length?att.slice(0,3).map(p=><Item key={p.id} p={p} now={now} open={open}/>):<div className="card muted text-sm">{tr('h_none')}</div>}</div>
+<div><h2 className="font-extrabold mb-2">{tr('h_recent')}</h2><div className="card space-y-2">
+{log.slice(0,5).map((e,i)=><div key={i} className="flex gap-2 text-sm"><span>{e.type==='in'?'📥':'📤'}</span><span className="flex-1">{pn(e.name)} {e.type==='in'?tr('act_in'):tr('act_out')}</span><span className="muted text-xs">{fdt(e.t)}</span></div>)}
+<button className="btn soft w-full" onClick={()=>go('scan')}>{tr('h_try')}</button></div></div></div></div>}
+
+function Inventory({ps,now,open}){
+const [q,setQ]=useState(''),[c,setC]=useState('All'),[s,setS]=useState('new');
+const list=ps.filter(p=>(c==='Removed'?p.removedAt:!p.removedAt&&(c==='All'||p.cat===c))&&pn(p.name).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>s==='risk'?risk(b,now)-risk(a,now):s==='az'?pn(a.name).localeCompare(pn(b.name)):b.enteredAt-a.enteredAt);
+return <div className="space-y-3"><h1 className="text-2xl font-extrabold">{tr('i_title')}</h1>
+<input value={q} onChange={e=>setQ(e.target.value)} placeholder={tr('i_search')} className="w-full rounded-full px-5 py-3 border" style={{background:'var(--card)',borderColor:'var(--line)',color:'var(--ink)'}}/>
+<div className="flex gap-2 overflow-x-auto pb-1">{cats.map(x=><button key={x} className={'chip '+(c===x?'on':'')} onClick={()=>setC(x)}>{tr('c_'+x)}</button>)}</div>
+<div className="flex gap-2 items-center text-xs muted overflow-x-auto">{tr('i_sort')}{[['new',tr('i_new')],['risk',tr('i_risk')],['az',tr('i_az')]].map(([k,l])=><button key={k} className={'chip '+(s===k?'on':'')} onClick={()=>setS(k)}>{l}</button>)}</div>
+<div className="grid md:grid-cols-2 gap-3">{list.map(p=><Item key={p.id} p={p} now={now} open={open}/>)}</div>
+{!list.length&&<div className="card muted text-center">{tr('i_empty')}</div>}</div>}
+
+function Detail({p,now,back,remove}){const r=risk(p,now),[t,c]=lvl(r);
+return <div className="space-y-4 pop"><button className="chip" onClick={back}>{tr('d_back')}</button>
+<div className="card flex gap-4 items-center"><div className="blob w-24 h-24 text-6xl">{p.emoji}</div>
+<div><h1 className="text-2xl font-extrabold">{pn(p.name)}</h1><div className="muted text-sm">{tr('c_'+p.cat,p.cat)}</div>
+<div className="text-sm mt-1">{tr('it_det')} {fdt(p.enteredAt)}</div><div className="text-sm font-bold">{p.removedAt?`${tr('d_stored')} ${dur(p.removedAt-p.enteredAt)}`:`${tr('it_in')} ${dur(now-p.enteredAt)}`}</div></div></div>
+<div className="card glow"><div className="flex items-center gap-3 mb-2"><Ring r={r} s={84}/><div className="font-extrabold">{tr('d_ai')} <Sim/></div></div>
+<div className="h-4 rounded-full overflow-hidden" style={{background:'var(--line)'}}><div className="h-full rounded-full transition-all" style={{width:r+'%',background:c}}/></div>
+<p className="text-sm mt-2">{lvl(r)[2]} <b>{t}</b> — {tr('d_risk').replace('{r}',r).replace('{s}',p.shelf)}</p></div>
+<div className="grid grid-cols-3 gap-3">{[['🌡️',SENS.temp.at(-1)+'°C'],['💧',SENS.hum.at(-1)+'%'],['🌫️',SENS.gas.at(-1)+' idx']].map(([e,v])=><div key={e} className="card text-center glow"><div>{e}</div><b><Num v={v}/></b></div>)}</div>
+<div className="text-xs muted -mt-2">{tr('d_sim')} <Sim/></div>
+<div className="card"><div className="font-extrabold mb-2">{tr('d_hist')}</div>
+{[...p.history].reverse().map((h,i)=><div key={i} className="flex gap-2 text-sm py-1"><span>{h.type==='in'?'📥':'📤'}</span><span className="flex-1">{hn(h.note)}</span><span className="muted text-xs">{fdt(h.t)}</span></div>)}</div>
+{!p.removedAt&&<button className="btn peach" onClick={()=>remove(p.id)}>{tr('d_rm')}</button>}</div>}
+
+function Scan({ps,add,remove,now}){
+const [st,setSt]=useState('idle'),[res,setRes]=useState(null);
+const sim=()=>{setSt('scan');setRes(null);setTimeout(()=>{const c=CATALOG[Math.floor(Math.random()*CATALOG.length)];
+ setRes({name:c[0],emoji:c[1],cat:c[2],shelf:c[3],conf:82+Math.floor(Math.random()*16)});setSt('done')},1800)};
+const out=()=>{const inn=ps.filter(p=>!p.removedAt);if(inn.length){const p=inn[Math.floor(Math.random()*inn.length)];remove(p.id);setRes({gone:p});setSt('done')}};
+return <div className="space-y-4"><h1 className="text-2xl font-extrabold">{tr('s_title')}</h1>
+<div className="card"><div className="relative rounded-3xl overflow-hidden grid place-items-center" style={{background:'var(--mint)',height:260}}>
+{st==='scan'&&<div className="scanline"/>}
+<div className="absolute inset-3 rounded-2xl" style={{border:'3px dashed var(--sage)'}}/>
+<div className="text-center">{st==='idle'&&<><div className="text-5xl">📷</div><div className="text-sm font-bold">{tr('s_nocam')}</div></>}
+{st==='scan'&&<div className="text-7xl float">🔍</div>}
+{st==='done'&&res&&(res.gone?<div className="text-7xl pop">{res.gone.emoji}</div>:<div className="text-8xl pop">{res.emoji}</div>)}</div>
+<span className="absolute top-3 left-3"><Sim/></span></div>
+<div className="flex gap-2 flex-wrap mt-3"><button className="btn" onClick={sim} disabled={st==='scan'}>{tr('s_in')}</button>
+<button className="btn soft" onClick={out}>{tr('s_out')}</button></div></div>
+{st==='done'&&res&&<div className="card pop">{res.gone?<p><b>{pn(res.gone.name)}</b> {tr('s_gone')}</p>:<>
+<div className="font-extrabold">{tr('s_id')} {res.emoji} {pn(res.name)} <Sim/></div>
+<div className="text-sm muted">{tr('s_conf').replace('{c}',res.conf).replace('{k}',tr('c_'+res.cat,res.cat))}</div>
+<button className="btn mt-2" onClick={()=>{add(res);setSt('idle');setRes(null)}}>{tr('s_add')}</button></>}</div>}
+<Manual add={add}/><div className="card text-sm"><div className="font-extrabold mb-1">{tr('s_esp_t')}</div>
+<p className="muted">{tr('s_esp')}</p></div></div>}
+
+function Sensors({ps,now}){
+const inn=ps.filter(p=>!p.removedAt).map(p=>[p,risk(p,now)]).sort((a,b)=>b[1]-a[1]);
+const S=[['🌡️',tr('f_temp'),'°C',SENS.temp,'#3fbf82',2,6],['💧',tr('f_hum'),'%',SENS.hum,'#6fb3c9',45,80],['🌫️',tr('f_gas'),'idx',SENS.gas,'#e5a46f',20,100]];
+return <div className="space-y-4"><h1 className="text-2xl font-extrabold">{tr('f_title')} <Sim/></h1>
+<p className="muted text-sm">{tr('f_sub')}</p>
+{S.map(([e,n,u,d,c,lo,hi])=><div key={n} className="card glow"><div className="flex justify-between font-extrabold"><span><i className="live"/>{e} {n}</span><span><Num v={d.at(-1)}/> {u} <small style={{color:c}}>{d.at(-1)>=d.at(-2)?'▲':'▼'}</small></span></div><Spark d={d} c={c} lo={lo} hi={hi}/><div className="flex justify-between text-xs muted"><span>{tr('mn')} {Math.min(...d)}</span><span>{tr('av')} {(d.reduce((a,b)=>a+b)/d.length).toFixed(1)}</span><span>{tr('mx')} {Math.max(...d)}</span></div></div>)}
+<div className="card"><div className="font-extrabold mb-2">{tr('f_risk')}</div>
+{inn.map(([p,r])=><div key={p.id} className="flex items-center gap-2 py-1"><span>{p.emoji}</span><span className="w-28 text-sm truncate">{pn(p.name)}</span>
+<div className="flex-1 h-3 rounded-full" style={{background:'var(--line)'}}><div className="h-full rounded-full" style={{width:r+'%',background:lvl(r)[1]}}/></div><span className="text-xs w-8">{r}%</span></div>)}</div></div>}
+
+function Settings({n,setN,reset,lang,setLang}){
+const [url,setUrl]=useState(''),[msg,setMsg]=useState('ns');
+const test=async()=>{if(!url.trim())return setMsg('st_enter');setMsg('st_try');
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);
+ try{const r=await fetch(url,{signal:ac.signal,mode:'no-cors'});setMsg('st_ok')}catch(e){setMsg('st_fail')}clearTimeout(to)};
+const T=({k,l})=><label className="flex justify-between items-center py-2"><span>{l}</span><input type="checkbox" checked={n[k]} onChange={()=>setN({...n,[k]:!n[k]})} className="w-5 h-5 accent-green-600"/></label>;
+return <div className="space-y-4"><h1 className="text-2xl font-extrabold">{tr('st_title')} ⚙️</h1>
+<div className="card"><div className="font-extrabold mb-2">🌐 Language / Bahasa</div>
+<div className="flex gap-2 flex-wrap" role="group" aria-label="Language / Bahasa">{[['en','🇬🇧 English'],['ms','🇲🇾 Bahasa Melayu']].map(([k,l])=><button key={k} className={'chip '+(lang===k?'on':'')} aria-pressed={lang===k} onClick={()=>setLang(k)}>{l}</button>)}</div></div>
+<div className="card"><div className="font-extrabold">{tr('st_conn')}</div>
+<div className="text-sm muted mb-2">{tr(msg)}</div>
+<input value={url} onChange={e=>setUrl(e.target.value)} placeholder="http://freshguard.local/status" className="w-full rounded-full px-4 py-2 border mb-2" style={{background:'var(--bg)',borderColor:'var(--line)',color:'var(--ink)'}}/>
+<button className="btn" onClick={test}>{tr('st_test')}</button></div>
+<div className="card"><div className="font-extrabold mb-1">{tr('st_sens')}</div>
+{[['🌡️',tr('f_temp')],['💧',tr('f_hum')],['🌫️',tr('st_gas')],['📷','ESP32-CAM']].map(([e,l])=><div key={l} className="flex justify-between py-1 text-sm"><span>{e} {l}</span><span className="muted">{tr('st_nc')}</span></div>)}</div>
+<div className="card"><div className="font-extrabold">{tr('st_notif')}</div><T k="exp" l={tr('st_n1')}/><T k="temp" l={tr('st_n2')}/><T k="gas" l={tr('st_n3')}/>
+<div className="text-xs muted">{tr('st_saved')}</div></div><button className="btn peach" onClick={reset}>{tr('st_reset')}</button></div>}
+
+function App(){
+const [tab,setTab]=useState('home'),[loading,setLoading]=useState(true),[dir,setDir]=useState(0),[toast,setToast]=useState(null),[sel,setSel]=useState(null),[ps,setPs]=useState(()=>load('ps',SEED)),[now,setNow]=useState(Date.now()),[n,setN]=useState(()=>load('n',{exp:true,temp:true,gas:false}));
+const [log,setLog]=useState(()=>load('log',SEEDLOG));
+const [lang,setL]=useState(L);L=lang;const setLang=v=>{setL(v);save('lang',v)};useEffect(()=>{document.documentElement.lang=lang},[lang]);
+useEffect(()=>{const i=setInterval(()=>setNow(Date.now()),30000);return()=>clearInterval(i)},[]);
+useEffect(()=>{const t=setTimeout(()=>{setLoading(false);const a=ps.filter(p=>!p.removedAt&&risk(p,Date.now())>=40);if(a.length&&n.exp)setToast({id:1,e:'⚠️',warn:1,k:a.length>1?'t_attnN':'t_attn1',c:a.length})},900);return()=>clearTimeout(t)},[]);
+useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(null),3400);return()=>clearTimeout(t)},[toast]);
+useEffect(()=>{save('ps',ps);save('log',log);save('n',n)},[ps,log,n]);
+const reset=()=>{setPs(SEED);setLog(SEEDLOG);setN({exp:true,temp:true,gas:false});setToast({id:Date.now(),e:'🔄',k:'t_reset'})};
+const add=r=>{const t=Date.now();setPs(x=>[{id:t,name:r.name,emoji:r.emoji,cat:r.cat,shelf:r.shelf,enteredAt:t,removedAt:null,history:[{t,type:'in',note:r.conf?`Detected entering fridge (${r.conf}% confidence, simulated)`:'Added manually'}]},...x]);setLog(l=>[{name:r.name,type:'in',t},...l]);setToast({id:t,e:'📥',k:'t_added',n:r.name})};
+const remove=id=>{const t=Date.now();const p=ps.find(x=>x.id===id);setPs(x=>x.map(q=>q.id===id?{...q,removedAt:t,history:[...q.history,{t,type:'out',note:'Removed from fridge'}]}:q));setLog(l=>[{name:p.name,type:'out',t},...l]);setToast({id:t,e:'📤',k:'t_removed',n:p.name})};
+const open=id=>{setSel(id);window.scrollTo(0,0)};const go=t=>{const o=['home','inv','scan','sens','set'];setDir(Math.sign(o.indexOf(t)-o.indexOf(tab)));setTab(t);setSel(null)};
+const tabs=[['home','🏠',tr('n_home')],['inv','🧺',tr('n_inv')],['scan','📷',tr('n_scan')],['sens','🌿',tr('n_sens')],['set','⚙️',tr('n_set')]];
+const p=ps.find(x=>x.id===sel);
+return <><div className="bgfloat" aria-hidden="true">{[['🍃',8,12,0],['🥕',82,22,3],['🫐',15,58,5],['🥛',90,64,2],['🍓',45,84,6],['🌿',60,8,4]].map(([e,l,t,d],i)=><span key={i} style={{left:l+'%',top:t+'%',animationDelay:-d+'s'}}>{e}</span>)}</div><nav className="nav">{tabs.map(([k,e,l])=><button key={k} className={'nb '+(tab===k?'on':'')} onClick={()=>go(k)}><span>{e}</span><span>{l}</span></button>)}</nav>
+<main className="max-w-3xl mx-auto p-4 pb-28 md:pb-8">
+<div key={tab+'-'+sel+'-'+loading} className="page" style={{'--dx':dir*28+'px'}}>{loading?<Skel/>:p?<Detail p={p} now={now} back={()=>setSel(null)} remove={remove}/>:
+tab==='home'?<Home ps={ps} now={now} log={log} open={open} go={go}/>:
+tab==='inv'?<Inventory ps={ps} now={now} open={open}/>:
+tab==='scan'?<Scan ps={ps} add={add} remove={remove} now={now}/>:
+tab==='sens'?<Sensors ps={ps} now={now}/>:<Settings n={n} setN={setN} reset={reset} lang={lang} setLang={setLang}/>}</div>
+<div className="text-center text-xs muted mt-8">{tr('foot')}</div></main><Chat ps={ps} now={now}/>{toast&&<div key={toast.id} className={'toast '+(toast.warn?'warn':'')} onClick={()=>setToast(null)} role="status" aria-live="polite"><span className={toast.warn?'shake':''}>{toast.e}</span> {tr(toast.k).replace('{n}',pn(toast.n||'')).replace('{c}',toast.c)}</div>}</>}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('.btn,.chip,.nb,button.card');if(!t||calm())return;const b=t.getBoundingClientRect(),s=Math.max(b.width,b.height)*2,r=document.createElement('span');r.className='ripple';r.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-b.left-s/2}px;top:${e.clientY-b.top-s/2}px`;t.appendChild(r);setTimeout(()=>r.remove(),650)});
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||calm())return;const c=e.target.closest('.card');if(!c)return;const b=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-b.left+'px');c.style.setProperty('--my',e.clientY-b.top+'px')});
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>
